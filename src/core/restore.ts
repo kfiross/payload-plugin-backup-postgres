@@ -81,7 +81,11 @@ export async function restoreBackup(
     blobAccess,
     blobToken,
   })
-  await progress(archiveRef.endsWith('.gz') ? 'Extracting tar.gz backup' : 'Parsing JSON backup')
+  await progress(
+    archiveRef.endsWith('.json.gz') ? 'Decompressing JSON backup'
+    : archiveRef.endsWith('.tar.gz') ? 'Extracting tar.gz backup'
+    : 'Parsing JSON backup',
+  )
   const archive = await loadPgArchive(archiveBytes, archiveRef)
 
   let mediaOutcome: null | RestoreMediaOutcome = null

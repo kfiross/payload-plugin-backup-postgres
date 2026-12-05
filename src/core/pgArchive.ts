@@ -1,4 +1,9 @@
+import { promisify } from 'node:util'
+import { gunzip } from 'node:zlib'
+
 import { resolveTarGzip } from './archive'
+
+const gunzipAsync = promisify(gunzip)
 
 /** Name of the database dump inside `.tar.gz` archives. */
 export const DATABASE_FILE_NAME = 'database.json'
@@ -63,10 +68,18 @@ export function parseBackupDocument(text: string): PgBackupDocument {
   return doc as PgBackupDocument
 }
 
-/** `archiveRef` is a pathname/URL used only for its extension (`.json` or `.gz`). */
+/** `archiveRef` is a pathname/URL used only for its extension. */
 export async function loadPgArchive(bytes: Buffer, archiveRef: string): Promise<LoadedPgArchive> {
   if (archiveRef.endsWith('.json')) {
     return { doc: parseBackupDocument(bytes.toString('utf8')), fileKind: 'json', media: [] }
+  }
+  if (archiveRef.endsWith('.json.gz')) {
+    const jsonBytes = await gunzipAsync(bytes)
+    return {
+      doc: parseBackupDocument(jsonBytes.toString('utf8')),
+      fileKind: 'json',
+      media: [],
+    }
   }
   if (archiveRef.endsWith('.gz')) {
     const files = await resolveTarGzip(bytes)
@@ -83,5 +96,7 @@ export async function loadPgArchive(bytes: Buffer, archiveRef: string): Promise<
       media,
     }
   }
-  throw new Error(`File type of backup ${archiveRef} not supported (expected .json or .tar.gz)`)
+  throw new Error(
+    `File type of backup ${archiveRef} not supported (expected .json, .json.gz, or .tar.gz)`,
+  )
 }

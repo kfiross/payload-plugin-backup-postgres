@@ -1,6 +1,8 @@
 import type { Payload } from 'payload'
 
 import { list } from '@vercel/blob'
+import { promisify } from 'node:util'
+import { gzip } from 'node:zlib'
 
 import type { BackupStorageObject } from './storage/types'
 
@@ -41,6 +43,8 @@ import {
 import { isBackupTaskCancelled, updateBackupTask } from './taskProgress'
 
 export { DATABASE_FILE_NAME } from './pgArchive'
+
+const gzipAsync = promisify(gzip)
 
 /**
  * Resolves the Vercel Blob read/write token the same way as backup endpoints and
@@ -388,7 +392,7 @@ export async function createBackup(
   const backupFile =
     includeMedia ?
       await createMediaBackupFile(databaseFile, mediaPathnames, token, undefined, payload)
-    : databaseFile
+    : await gzipAsync(Buffer.from(databaseFile))
   if (taskId && (await isBackupTaskCancelled(payload, taskId))) {
     throw new Error('Backup cancelled')
   }
@@ -398,7 +402,7 @@ export async function createBackup(
     currentHostname,
     includedCollectionCount,
     backupTimestampMs,
-    includeMedia ? 'tar.gz' : 'json',
+    includeMedia ? 'tar.gz' : 'json.gz',
     label || undefined,
   )}`
   const backupNumber = await reserveBackupNumber(payload, name)

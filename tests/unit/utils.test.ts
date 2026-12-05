@@ -39,6 +39,20 @@ describe('createBlobName', () => {
     )
   })
 
+  it('creates a gzip JSON blob name with collection count and timestamp', () => {
+    const name = createBlobName(
+      'cron',
+      'localhost/mydb',
+      'example.com',
+      22,
+      1_700_000_000_000,
+      'json.gz',
+    )
+    expect(name).toBe(
+      `cron---${encodeURIComponent('localhost/mydb')}---${encodeURIComponent('example.com')}---22-1700000000000.json.gz`,
+    )
+  })
+
   it('encodes special characters in dbName and hostname', () => {
     const name = createBlobName('manual', 'host.com/my db', 'my.host.com', 3, 1, 'json')
     expect(name).toContain(encodeURIComponent('host.com/my db'))
@@ -120,6 +134,19 @@ describe('transformBlobName', () => {
       dbName: 'localhost/mydb',
       fileType: 'tar.gz',
       hostname: 'app.vercel.app',
+    })
+  })
+
+  it('parses a gzip JSON name as a no-media backup', () => {
+    const blobName = `backups/cron---${encodeURIComponent('localhost/mydb')}---${encodeURIComponent('example.com')}---8-1700000000000.json.gz`
+    const result = transformBlobName(blobName)
+    expect(result).toEqual({
+      type: 'cron',
+      collectionCount: 8,
+      date: '1700000000000',
+      dbName: 'localhost/mydb',
+      fileType: 'json',
+      hostname: 'example.com',
     })
   })
 

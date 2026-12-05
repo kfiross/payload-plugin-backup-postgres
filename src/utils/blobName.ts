@@ -55,11 +55,11 @@ export interface TransformBlobNameResult {
 
 export function transformBlobName(blobName: string): TransformBlobNameResult {
   const fileType: 'json' | 'na' | 'tar.gz' =
-    blobName.endsWith('json') ? 'json'
-    : blobName.endsWith('tar.gz') ? 'tar.gz'
+    blobName.endsWith('.tar.gz') ? 'tar.gz'
+    : blobName.endsWith('.json.gz') || blobName.endsWith('.json') ? 'json'
     : 'na'
   const [type = '', dbName = '', hostname = '', last = '', labelEncoded = ''] = blobName
-    .replace(/\.(?:json|tar\.gz)$/, '')
+    .replace(/\.(?:json\.gz|json|tar\.gz)$/, '')
     .replace(/^backups\//, '')
     .split(SEPARATOR)
 
@@ -114,7 +114,7 @@ export function createBlobName(
   hostname: string,
   collectionCount: number,
   timestampMs: number,
-  fileType: 'json' | 'tar.gz',
+  fileType: 'json' | 'json.gz' | 'tar.gz',
   label?: string,
 ): string {
   const tail = `${Math.max(0, Math.floor(collectionCount))}-${Math.floor(timestampMs)}`

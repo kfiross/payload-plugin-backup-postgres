@@ -122,8 +122,9 @@ Then:
   tables that succeeded.
 - `backup-tasks` rows are never replaced while a tracked restore is running.
 
-Archive format: `.json` (no media) or `.tar.gz` (`database.json` +
-`media/<pathname>`), where `database.json` is
+Archive format: `.json` or `.json.gz` (no media; existing `.json` backups remain
+supported) or `.tar.gz` (`database.json` + `media/<pathname>`), where
+`database.json` is
 `{ format: "payload-plugin-backup-postgres", version: 1, schema, serverVersion, createdAt, tables: { [name]: { rowCount, rows } } }`
 and `rows` is the JSON text produced by Postgres.
 

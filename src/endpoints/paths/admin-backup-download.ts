@@ -22,6 +22,25 @@ function queryParam(req: PayloadRequest, key: string): string {
   }
 }
 
+function decompressGzipStream(stream: ReadableStream<Uint8Array>): ReadableStream<Uint8Array> {
+  const decompression = new DecompressionStream('gzip')
+  const writer = decompression.writable.getWriter()
+  return stream.pipeThrough({
+    readable: decompression.readable,
+    writable: new WritableStream<Uint8Array>({
+      write(chunk) {
+        return writer.write(new Uint8Array(chunk))
+      },
+      close() {
+        return writer.close()
+      },
+      abort(reason) {
+        return writer.abort(reason)
+      },
+    }),
+  })
+}
+
 /**
  * Authenticated download of a backup archive. Streams via Vercel Blob `get` (private + public) and
  * optionally anonymous `fetch` of the list `downloadUrl` for public blobs. Pass `url` and
@@ -65,12 +84,19 @@ export function createAdminBackupDownloadEndpoint(options: BackupPluginOptions):
         return new Response('Backup not found', { status: 404 })
       }
 
+      const isCompressedJson = pathname.endsWith('.json.gz')
+      const downloadStream =
+        isCompressedJson ? decompressGzipStream(opened.stream) : opened.stream
       const filename = pathname.split('/').pop() || 'backup'
-      const safeName = filename.replace(/["\r\n]/g, '_')
-      return new Response(opened.stream, {
+      const downloadFilename = isCompressedJson ? filename.slice(0, -'.gz'.length) : filename
+      const safeName = downloadFilename.replace(/["\r\n]/g, '_')
+      return new Response(downloadStream, {
         headers: {
           'Content-Disposition': `attachment; filename="${safeName}"`,
-          'Content-Type': opened.contentType || 'application/octet-stream',
+          'Content-Type':
+            isCompressedJson ? 'application/json' : (
+              opened.contentType || 'application/octet-stream'
+            ),
         },
       })
     },

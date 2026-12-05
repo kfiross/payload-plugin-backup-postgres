@@ -1,12 +1,34 @@
 'use client'
 
 import { Button } from '@payloadcms/ui'
+import { TrashIcon } from '@payloadcms/ui/icons/Trash'
 import { useRef } from 'react'
 
 import { backupPluginPublicApiPaths } from '../../publicApiPaths'
 import { closeNativeDialogOnBackdropPointer } from '../../utils/dialogBackdrop'
 import { RestoreBackupDialog } from './RestoreBackupDialog.client'
 import { TaskActionButton } from './TaskActionButton.client'
+
+function DownloadIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      fill="none"
+      height="16"
+      viewBox="0 0 16 16"
+      width="16"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <path
+        d="M8 1.5v8m0 0 3-3m-3 3-3-3M2.5 10.5v3h11v-3"
+        stroke="currentColor"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth="1.5"
+      />
+    </svg>
+  )
+}
 
 type BackupItemActionsProps = {
   backupNumber?: number
@@ -34,12 +56,23 @@ export const BackupItemActions: React.FC<BackupItemActionsProps> = ({
   return (
     <div className="backup-item-actions">
       <div className="backup-item-actions__buttons">
-        <Button buttonStyle="secondary" el="anchor" newTab size="small" url={downloadHref}>
+        <Button
+          buttonStyle="secondary"
+          className="backup-item-actions__download"
+          el="anchor"
+          icon={<DownloadIcon />}
+          iconPosition="left"
+          newTab
+          size="small"
+          url={downloadHref}
+        >
           Download
         </Button>
         <RestoreBackupDialog downloadUrl={downloadUrl} pathname={pathname} />
         <Button
-          buttonStyle="secondary"
+          buttonStyle="error"
+          icon={<TrashIcon />}
+          iconPosition="left"
           onClick={() => deleteDialogRef.current?.showModal()}
           size="small"
         >

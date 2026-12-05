@@ -1,6 +1,7 @@
 'use client'
 
 import { Button } from '@payloadcms/ui'
+import { SwapIcon } from '@payloadcms/ui/icons/Swap'
 import { useRouter } from 'next/navigation'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
@@ -214,7 +215,13 @@ export const RestoreBackupDialog: React.FC<RestoreBackupDialogProps> = ({
 
   return (
     <>
-      <Button buttonStyle="secondary" onClick={openDialog} size="small">
+      <Button
+        buttonStyle="primary"
+        icon={<SwapIcon />}
+        iconPosition="left"
+        onClick={openDialog}
+        size="small"
+      >
         Restore
       </Button>
 

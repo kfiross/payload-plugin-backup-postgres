@@ -496,6 +496,18 @@
     flex-direction: row;
     gap: base(0.4);
     align-items: center;
+
+    .backup-item-actions__download {
+      background: #fff;
+      border-color: var(--theme-elevation-400);
+      color: #111;
+
+      &:hover {
+        background: #f0f0f0;
+        border-color: var(--theme-elevation-500);
+        color: #111;
+      }
+    }
   }
 }
 

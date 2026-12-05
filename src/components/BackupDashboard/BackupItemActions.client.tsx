@@ -71,6 +71,7 @@ export const BackupItemActions: React.FC<BackupItemActionsProps> = ({
         <RestoreBackupDialog downloadUrl={downloadUrl} pathname={pathname} />
         <Button
           buttonStyle="error"
+          className="backup-item-actions__delete"
           icon={<TrashIcon />}
           iconPosition="left"
           onClick={() => deleteDialogRef.current?.showModal()}

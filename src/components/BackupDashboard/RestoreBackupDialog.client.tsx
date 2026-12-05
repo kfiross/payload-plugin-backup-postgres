@@ -216,7 +216,7 @@ export const RestoreBackupDialog: React.FC<RestoreBackupDialogProps> = ({
   return (
     <>
       <Button
-        buttonStyle="primary"
+        buttonStyle="secondary"
         icon={<SwapIcon />}
         iconPosition="left"
         onClick={openDialog}

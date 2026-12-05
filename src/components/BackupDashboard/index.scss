@@ -501,18 +501,18 @@
       --bg-color: #fff;
       --btn-border: 1px solid var(--theme-elevation-400);
       --color: #111;
-      --hover-bg: #fff;
-      --hover-btn-border: 1px solid var(--theme-elevation-500);
+      --hover-bg: #bdbdbd;
+      --hover-btn-border: 1px solid #bdbdbd;
       --hover-color: #111;
     }
 
     .backup-item-actions__delete {
-      --bg-color: var(--theme-error-600);
-      --btn-border: 1px solid var(--theme-error-600);
-      --color: var(--theme-elevation-0);
-      --hover-bg: var(--theme-error-700, var(--theme-error-600));
-      --hover-btn-border: 1px solid var(--theme-error-700, var(--theme-error-600));
-      --hover-color: var(--theme-elevation-0);
+      --bg-color: #c62828;
+      --btn-border: 1px solid #c62828;
+      --color: #fff;
+      --hover-bg: #b71c1c;
+      --hover-btn-border: 1px solid #b71c1c;
+      --hover-color: #fff;
     }
   }
 }

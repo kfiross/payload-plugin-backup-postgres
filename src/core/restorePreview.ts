@@ -13,7 +13,7 @@ import {
 /** Payload slugs whose replacement invalidates the current admin session. */
 const AUTH_SESSION_SLUGS = new Set(['payload-preferences', 'roles', 'sessions', 'users'])
 
-export type RestorePreviewFileKind = 'json' | 'tar-gzip'
+export type RestorePreviewFileKind = 'json' | 'tar-gzip' | 'tar-zstd'
 
 export type RestorePreviewAdminHiddenReason = 'collection-config' | 'version-history'
 

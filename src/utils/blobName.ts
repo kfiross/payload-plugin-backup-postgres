@@ -47,19 +47,20 @@ export interface TransformBlobNameResult {
   collectionCount?: number
   date: string
   dbName: string
-  fileType: 'json' | 'na' | 'tar.gz'
+  fileType: 'json' | 'na' | 'tar.gz' | 'tar.zst'
   hostname: string
   label?: string
   type: string
 }
 
 export function transformBlobName(blobName: string): TransformBlobNameResult {
-  const fileType: 'json' | 'na' | 'tar.gz' =
+  const fileType: 'json' | 'na' | 'tar.gz' | 'tar.zst' =
     blobName.endsWith('.tar.gz') ? 'tar.gz'
-    : blobName.endsWith('.json.gz') || blobName.endsWith('.json') ? 'json'
+    : blobName.endsWith('.tar.zst') ? 'tar.zst'
+    : blobName.endsWith('.json.gz') || blobName.endsWith('.json.zst') || blobName.endsWith('.json') ? 'json'
     : 'na'
   const [type = '', dbName = '', hostname = '', last = '', labelEncoded = ''] = blobName
-    .replace(/\.(?:json\.gz|json|tar\.gz)$/, '')
+    .replace(/\.(?:json\.gz|json\.zst|json|tar\.gz|tar\.zst)$/, '')
     .replace(/^backups\//, '')
     .split(SEPARATOR)
 
@@ -114,7 +115,7 @@ export function createBlobName(
   hostname: string,
   collectionCount: number,
   timestampMs: number,
-  fileType: 'json' | 'json.gz' | 'tar.gz',
+  fileType: 'json' | 'json.gz' | 'json.zst' | 'tar.gz' | 'tar.zst',
   label?: string,
 ): string {
   const tail = `${Math.max(0, Math.floor(collectionCount))}-${Math.floor(timestampMs)}`

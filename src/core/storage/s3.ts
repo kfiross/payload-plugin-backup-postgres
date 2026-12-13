@@ -26,6 +26,9 @@ function contentTypeFor(pathname: string): string {
   if (pathname.endsWith('.gz') || pathname.endsWith('.tar.gz')) {
     return 'application/gzip'
   }
+  if (pathname.endsWith('.zst') || pathname.endsWith('.tar.zst')) {
+    return 'application/zstd'
+  }
   return 'application/octet-stream'
 }
 

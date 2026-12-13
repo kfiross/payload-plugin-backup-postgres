@@ -61,6 +61,7 @@ export const backupPostgresPlugin = (options: BackupPluginOptions = {}): Plugin 
                 backupBlobAccess: null,
                 backupBlobReadWriteToken: '',
                 backupsToKeep: Number(process.env.BACKUPS_TO_KEEP) || 10,
+                compression: 'gzip',
                 includeMediaForCron: true,
                 skipTables: [],
               },

@@ -83,13 +83,15 @@ export async function restoreBackup(
   })
   await progress(
     archiveRef.endsWith('.json.gz') ? 'Decompressing JSON backup'
+    : archiveRef.endsWith('.json.zst') ? 'Decompressing Zstandard JSON backup'
     : archiveRef.endsWith('.tar.gz') ? 'Extracting tar.gz backup'
+    : archiveRef.endsWith('.tar.zst') ? 'Extracting Zstandard tar backup'
     : 'Parsing JSON backup',
   )
   const archive = await loadPgArchive(archiveBytes, archiveRef)
 
   let mediaOutcome: null | RestoreMediaOutcome = null
-  if (archive.fileKind === 'tar-gzip') {
+  if (archive.fileKind === 'tar-gzip' || archive.fileKind === 'tar-zstd') {
     mediaOutcome = await restoreMedia(payload, archive.media, {
       blobAccess,
       blobToken,

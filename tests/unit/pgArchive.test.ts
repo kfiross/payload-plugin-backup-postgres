@@ -1,7 +1,7 @@
-import { gzipSync } from 'node:zlib'
+import { gzipSync, zstdCompressSync } from 'node:zlib'
 import { describe, expect, it } from 'vitest'
 
-import { createTarGzip } from '../../src/core/archive'
+import { createTarGzip, createTarZstd } from '../../src/core/archive'
 import {
   ARCHIVE_FORMAT,
   DATABASE_FILE_NAME,
@@ -35,6 +35,12 @@ describe('loadPgArchive', () => {
     expect(archive).toEqual({ doc: document, fileKind: 'json', media: [] })
   })
 
+  it('loads Zstandard JSON backups', async () => {
+    const archive = await loadPgArchive(zstdCompressSync(Buffer.from(json)), 'backup.json.zst')
+
+    expect(archive).toEqual({ doc: document, fileKind: 'json', media: [] })
+  })
+
   it('continues to load tar.gz backups containing database JSON and media', async () => {
     const media = { name: 'media/image.png', content: Buffer.from('image') }
     const bytes = await createTarGzip([
@@ -46,6 +52,21 @@ describe('loadPgArchive', () => {
     expect(archive).toEqual({
       doc: document,
       fileKind: 'tar-gzip',
+      media: [{ name: 'image.png', content: media.content }],
+    })
+  })
+
+  it('loads tar.zst backups containing database JSON and media', async () => {
+    const media = { name: 'media/image.png', content: Buffer.from('image') }
+    const bytes = await createTarZstd([
+      { name: DATABASE_FILE_NAME, content: Buffer.from(json) },
+      media,
+    ])
+    const archive = await loadPgArchive(bytes, 'backup.tar.zst')
+
+    expect(archive).toEqual({
+      doc: document,
+      fileKind: 'tar-zstd',
       media: [{ name: 'image.png', content: media.content }],
     })
   })

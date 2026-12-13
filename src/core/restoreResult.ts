@@ -1,4 +1,5 @@
-export type RestoreArchiveKind = 'json' | 'tar-gzip'
+
+export type RestoreArchiveKind = 'json' | 'tar-gzip' | 'tar-zstd'
 
 export type RestoreCollectionOutcome =
   | { docCount: number; kind: 'restored'; name: string }

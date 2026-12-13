@@ -98,6 +98,7 @@ function buildSettingsJson(
     effectiveBackupsToKeep:
       typeof options.backupsToKeep === 'number' ? options.backupsToKeep : stored.backupsToKeep,
     hasBackupBlobReadWriteToken: stored.backupBlobReadWriteToken.trim().length > 0,
+    compression: stored.compression,
     includeMediaForCron: stored.includeMediaForCron,
     pluginBackupsToKeepOverride: typeof options.backupsToKeep === 'number',
     skipTables: stored.skipTables,
@@ -140,6 +141,7 @@ export function createAdminSettingsEndpoints(options: BackupPluginOptions): Endp
         const backupsToKeep = clampBackupsToKeep(body?.backupsToKeep)
         const skipTables = normalizeSkipTables(body?.skipTables)
         const includeMediaForCron = body?.includeMediaForCron === true
+        const compression = body?.compression === 'zstd' ? 'zstd' : 'gzip'
         const transferBackupBlobs =
           typeof body?.transferBackupBlobs === 'boolean' ? body.transferBackupBlobs : false
         const deleteBackupBlobsFromSource =
@@ -186,6 +188,7 @@ export function createAdminSettingsEndpoints(options: BackupPluginOptions): Endp
               backupBlobAccess: backupBlobAccessForDb,
               backupBlobReadWriteToken: tokenForDb,
               backupsToKeep,
+              compression,
               includeMediaForCron,
               skipTables: toPayloadSkipRows(skipTables),
             },
@@ -199,6 +202,7 @@ export function createAdminSettingsEndpoints(options: BackupPluginOptions): Endp
               backupBlobAccess: backupBlobAccessForDb,
               backupBlobReadWriteToken: tokenForDb,
               backupsToKeep,
+              compression,
               includeMediaForCron,
               skipTables: toPayloadSkipRows(skipTables),
             },

@@ -35,6 +35,17 @@ export const BackupSettingsCollection: CollectionConfig = {
       label: 'Include media blobs in cron backups',
     },
     {
+      name: 'compression',
+      type: 'select',
+      defaultValue: 'gzip',
+      label: 'Cron backup compression',
+      options: [
+        { label: 'Gzip (compatible, default)', value: 'gzip' },
+        { label: 'Zstandard (smaller and faster)', value: 'zstd' },
+      ],
+      required: true,
+    },
+    {
       name: 'backupBlobReadWriteToken',
       type: 'text',
       admin: {

@@ -2,7 +2,7 @@ import type { Payload } from 'payload'
 
 import { list } from '@vercel/blob'
 import { promisify } from 'node:util'
-import { gzip } from 'node:zlib'
+import { constants as zlibConstants, gzip, zstdCompress } from 'node:zlib'
 
 import type { BackupStorageObject } from './storage/types'
 
@@ -16,7 +16,7 @@ import {
   getCurrentHostname,
   sanitizeBackupLabel,
 } from '../utils/index'
-import { createTarGzip } from './archive'
+import { createTarGzip, createTarZstd } from './archive'
 import { type BackupBlobAccessLevel, readBackupBlobContentFlexible } from './backupBlobIO'
 import {
   BACKUP_NUMBERS_SLUG,
@@ -45,6 +45,7 @@ import { isBackupTaskCancelled, updateBackupTask } from './taskProgress'
 export { DATABASE_FILE_NAME } from './pgArchive'
 
 const gzipAsync = promisify(gzip)
+const zstdCompressAsync = promisify(zstdCompress)
 
 /**
  * Resolves the Vercel Blob read/write token the same way as backup endpoints and
@@ -70,6 +71,8 @@ export async function listBackups(
      * When omitted, uses {@link resolveBackupListToken} (settings + env), same as other backup APIs.
      */
     blobToken?: string
+    /** Compression format for this backup. Defaults to gzip for compatibility. */
+    compression?: 'gzip' | 'zstd'
   } = {},
 ) {
   const kind = getBackupStorageKind()
@@ -104,6 +107,7 @@ export async function createMediaBackupFile(
   backupBlobToken?: string,
   mediaListToken?: string,
   payload?: Payload,
+  compression: 'gzip' | 'zstd' = 'gzip',
 ): Promise<Buffer> {
   const envMedia = (process.env.BLOB_READ_WRITE_TOKEN || '').trim()
   const tokenForMedia =
@@ -138,10 +142,11 @@ export async function createMediaBackupFile(
       }
     }),
   )
-  return await createTarGzip([
+  const files = [
     { name: DATABASE_FILE_NAME, content: Buffer.from(databaseFile) },
     ...(mediaFiles.filter(Boolean) as { content: Buffer; name: string }[]),
-  ])
+  ]
+  return compression === 'zstd' ? createTarZstd(files) : createTarGzip(files)
 }
 
 type DumpResult = {
@@ -275,6 +280,8 @@ export async function createBackup(
     blobAccess?: BackupBlobAccessLevel
     /** Optional explicit Vercel Blob token (falls back to env inside @vercel/blob). */
     blobToken?: string
+    /** Compression format for this backup. Defaults to gzip for compatibility. */
+    compression?: 'gzip' | 'zstd'
     cron?: boolean
     includeMedia?: boolean
     /**
@@ -291,6 +298,7 @@ export async function createBackup(
     backupsToKeep,
     blobToken,
     cron = false,
+    compression = 'gzip',
     includeMedia = false,
     skipCollections,
     taskId,
@@ -391,7 +399,11 @@ export async function createBackup(
 
   const backupFile =
     includeMedia ?
-      await createMediaBackupFile(databaseFile, mediaPathnames, token, undefined, payload)
+      await createMediaBackupFile(databaseFile, mediaPathnames, token, undefined, payload, compression)
+    : compression === 'zstd' ?
+      await zstdCompressAsync(Buffer.from(databaseFile), {
+        params: { [zlibConstants.ZSTD_c_compressionLevel]: 3 },
+      })
     : await gzipAsync(Buffer.from(databaseFile))
   if (taskId && (await isBackupTaskCancelled(payload, taskId))) {
     throw new Error('Backup cancelled')
@@ -402,7 +414,9 @@ export async function createBackup(
     currentHostname,
     includedCollectionCount,
     backupTimestampMs,
-    includeMedia ? 'tar.gz' : 'json.gz',
+    includeMedia ?
+      compression === 'zstd' ? 'tar.zst' : 'tar.gz'
+    : compression === 'zstd' ? 'json.zst' : 'json.gz',
     label || undefined,
   )}`
   const backupNumber = await reserveBackupNumber(payload, name)

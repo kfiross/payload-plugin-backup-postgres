@@ -1,6 +1,7 @@
 import type { Payload } from 'payload'
 
 import { getBackupStorageKind } from './storage/config'
+import type { BackupCompression } from './pgArchive'
 
 export const BACKUP_SETTINGS_SLUG = 'backup-settings'
 
@@ -13,6 +14,7 @@ export interface ResolvedCronBackupSettings {
   backupBlobAccess: 'private' | 'public' | null
   backupBlobReadWriteToken: string
   backupsToKeep: number
+  compression?: BackupCompression
   id: string
   includeMediaForCron: boolean
   skipTables: string[]
@@ -63,6 +65,7 @@ export async function getResolvedCronBackupSettings(
       backupBlobAccess: null,
       backupBlobReadWriteToken: '',
       backupsToKeep: defaultBackupsToKeep(),
+      compression: 'gzip',
       includeMediaForCron: true,
       skipTables: [],
     }
@@ -83,6 +86,7 @@ export async function getResolvedCronBackupSettings(
     backupBlobReadWriteToken:
       typeof doc.backupBlobReadWriteToken === 'string' ? doc.backupBlobReadWriteToken : '',
     backupsToKeep,
+    compression: doc.compression === 'zstd' ? 'zstd' : 'gzip',
     includeMediaForCron: doc.includeMediaForCron === true,
     skipTables: normalizeSkipTables(doc.skipTables),
   }

@@ -1,6 +1,6 @@
 import type { PayloadRequest } from 'payload'
 
-import { gzipSync } from 'node:zlib'
+import { gzipSync, zstdCompressSync } from 'node:zlib'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { BackupPluginOptions } from '../../src/types'
@@ -65,6 +65,29 @@ describe('admin backup download', () => {
       'attachment; filename="manual---db---host---1.json"',
     )
     expect(response.headers.get('content-type')).toBe('application/json')
+  })
+
+  it('decompresses .json.zst downloads and names them .json', async () => {
+    const json = '{"format":"backup"}'
+    mocks.openDownloadStream.mockResolvedValue({
+      contentType: 'application/zstd',
+      stream: new Response(zstdCompressSync(Buffer.from(json))).body,
+    })
+    const endpoint = createAdminBackupDownloadEndpoint({} as BackupPluginOptions)
+    const req = {
+      headers: new Headers(),
+      payload: { logger: { warn: vi.fn() } },
+      searchParams: new URLSearchParams({
+        pathname: 'backups/manual---db---host---1.json.zst',
+      }),
+    }
+
+    const response = await endpoint.handler(req as unknown as PayloadRequest)
+
+    expect(await response.text()).toBe(json)
+    expect(response.headers.get('content-disposition')).toBe(
+      'attachment; filename="manual---db---host---1.json"',
+    )
   })
 
   it('leaves tar.gz downloads compressed', async () => {

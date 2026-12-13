@@ -17,6 +17,7 @@ export const ManualBackupDialog: React.FC = () => {
   const router = useRouter()
   const uid = useId()
   const labelInputId = `${uid}-manual-backup-label`
+  const compressionInputId = `${uid}-manual-backup-compression`
   const dialogRef = useRef<HTMLDialogElement>(null)
   const [preview, setPreview] = useState<BackupSourcePreviewResponse | null>(null)
   const [phase, setPhase] = useState<'error' | 'idle' | 'loading' | 'ready'>('idle')
@@ -25,6 +26,7 @@ export const ManualBackupDialog: React.FC = () => {
   const [includeMediaBlobs, setIncludeMediaBlobs] = useState(true)
   const [backupAllCollections, setBackupAllCollections] = useState(false)
   const [label, setLabel] = useState('')
+  const [compression, setCompression] = useState<'gzip' | 'zstd'>('gzip')
 
   const resetState = useCallback(() => {
     setPreview(null)
@@ -34,6 +36,7 @@ export const ManualBackupDialog: React.FC = () => {
     setIncludeMediaBlobs(true)
     setBackupAllCollections(false)
     setLabel('')
+    setCompression('gzip')
   }, [])
 
   useEffect(() => {
@@ -89,6 +92,7 @@ export const ManualBackupDialog: React.FC = () => {
     setIncludeMediaBlobs(true)
     setBackupAllCollections(false)
     setLabel('')
+    setCompression('gzip')
     dialogRef.current?.showModal()
     void loadPreview()
   }
@@ -119,11 +123,12 @@ export const ManualBackupDialog: React.FC = () => {
 
   const backupBody = useMemo(
     () => ({
+      compression,
       includeMedia,
       label: sanitizedLabel || undefined,
       skipCollections,
     }),
-    [includeMedia, sanitizedLabel, skipCollections],
+    [compression, includeMedia, sanitizedLabel, skipCollections],
   )
 
   const refreshAfterBackupSuccess = useCallback(() => router.refresh(), [router])
@@ -179,6 +184,21 @@ export const ManualBackupDialog: React.FC = () => {
           <p className="manual-backup-label__help">
             Shown in the backup list so you can find this backup later.
           </p>
+        </div>
+
+        <div className="manual-backup-label">
+          <label className="manual-backup-label__label" htmlFor={compressionInputId}>
+            Compression
+          </label>
+          <select
+            className="manual-backup-label__input"
+            id={compressionInputId}
+            onChange={(e) => setCompression(e.target.value === 'zstd' ? 'zstd' : 'gzip')}
+            value={compression}
+          >
+            <option value="gzip">Gzip (compatible, default)</option>
+            <option value="zstd">Zstandard (smaller and faster)</option>
+          </select>
         </div>
 
         <CollectionBackupPreviewBody

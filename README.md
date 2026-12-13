@@ -122,8 +122,8 @@ Then:
   tables that succeeded.
 - `backup-tasks` rows are never replaced while a tracked restore is running.
 
-Archive format: `.json` or `.json.gz` (no media; existing `.json` backups remain
-supported) or `.tar.gz` (`database.json` + `media/<pathname>`), where
+Archive format: `.json`, `.json.gz`, or `.json.zst` (no media), or `.tar.gz` /
+`.tar.zst` (`database.json` + `media/<pathname>`), where
 `database.json` is
 `{ format: "payload-plugin-backup-postgres", version: 1, schema, serverVersion, createdAt, tables: { [name]: { rowCount, rows } } }`
 and `rows` is the JSON text produced by Postgres.
@@ -230,7 +230,7 @@ from backup restores.
   and collections to skip. Older cron archives are pruned when the keep-count is
   exceeded. They appear in the list as **CRON BACKUP** (or similar).
 - **Manual / on-demand** backups are configured **per run** — per-collection
-  toggles, optional media in a `.tar.gz` archive. Manual backups are not
+  toggles, optional media bundling, and gzip or Zstandard compression. Manual backups are not
   auto-pruned; use them as checkpoints before migrations.
 
 ![Manual backup dialog with per-collection selection and optional media bundling](./docs/screenshots/manual-backup.png)
@@ -255,6 +255,8 @@ Retention, storage token, and cron collection skip list live in one modal:
   [cronstrue](https://github.com/bradymholt/cronstrue)).
 - **Retention:** how many **cron** archives to keep; manual backups are not
   pruned by this.
+- **Compression:** choose gzip or Zstandard for **cron** backups. Gzip is the
+  compatible default; Zstandard is smaller and faster for large repetitive JSON.
 - **Dedicated backup storage (optional):** a separate Vercel Blob read/write
   token (when `BACKUP_STORAGE=vercel-blob`) so backups can live in a different
   store than media. The UI can validate the token and optionally copy existing
@@ -331,7 +333,7 @@ Authorization: Bearer <CRON_SECRET>
 
 ```
 
-backups/{type}---{dbName}---{hostname}---{collectionCount}-{timestampMs}.{json|tar.gz}
+backups/{type}---{dbName}---{hostname}---{collectionCount}-{timestampMs}.{json|json.gz|json.zst|tar.gz|tar.zst}
 
 ```
 

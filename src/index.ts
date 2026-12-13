@@ -1,4 +1,9 @@
-export { createTarGzip, resolveTarGzip } from './core/archive'
+export {
+  createTarGzip,
+  createTarZstd,
+  resolveTarGzip,
+  resolveTarZstd,
+} from './core/archive'
 export {
   createBackup,
   createMediaBackupFile,

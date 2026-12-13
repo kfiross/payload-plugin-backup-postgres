@@ -22,6 +22,29 @@ export function createTarGzip(files: { content: Buffer; name: string }[]): Promi
   })
 }
 
+export function createTarZstd(files: { content: Buffer; name: string }[]): Promise<Buffer> {
+  return new Promise<Buffer>((resolve, reject) => {
+    const pack = tar.pack()
+    const zstd = zlib.createZstdCompress({
+      params: {
+        [zlib.constants.ZSTD_c_compressionLevel]: 3,
+      },
+    })
+    const chunks: Buffer[] = []
+
+    files.forEach(({ name, content }) => {
+      pack.entry({ name }, content)
+    })
+
+    pack.finalize()
+
+    const compressedStream = pack.pipe(zstd)
+    compressedStream.on('data', (chunk: Buffer) => chunks.push(chunk))
+    compressedStream.on('end', () => resolve(Buffer.concat(chunks)))
+    compressedStream.on('error', reject)
+  })
+}
+
 export function resolveTarGzip(fileBuffer: Buffer): Promise<{ content: Buffer; name: string }[]> {
   return new Promise<{ content: Buffer; name: string }[]>((resolve, reject) => {
     const gunzip = zlib.createGunzip()
@@ -48,5 +71,27 @@ export function resolveTarGzip(fileBuffer: Buffer): Promise<{ content: Buffer; n
 
     const stream = Readable.from(fileBuffer)
     stream.pipe(gunzip).pipe(extract)
+  })
+}
+
+export function resolveTarZstd(fileBuffer: Buffer): Promise<{ content: Buffer; name: string }[]> {
+  return new Promise<{ content: Buffer; name: string }[]>((resolve, reject) => {
+    const zstd = zlib.createZstdDecompress()
+    const extract = tar.extract()
+    const files: { content: Buffer; name: string }[] = []
+
+    extract.on('entry', (header, stream, next) => {
+      const chunks: Buffer[] = []
+      stream.on('data', (chunk: Buffer) => chunks.push(chunk))
+      stream.on('end', () => {
+        files.push({ name: header.name, content: Buffer.concat(chunks) })
+        next()
+      })
+      stream.resume()
+    })
+    extract.on('finish', () => resolve(files))
+    extract.on('error', reject)
+
+    Readable.from(fileBuffer).pipe(zstd).pipe(extract)
   })
 }

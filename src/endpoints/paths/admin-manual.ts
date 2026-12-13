@@ -47,6 +47,7 @@ export function createAdminManualEndpoint(options: BackupPluginOptions): Endpoin
       const wantsBlobMedia = body?.includeMedia === true
       const includeMedia = wantsBlobMedia && !clientSkip.includes('media')
       const label = sanitizeBackupLabel(body?.label)
+      const compression = body?.compression === 'zstd' ? 'zstd' : 'gzip'
 
       const { pollSecret, taskId } = await createBackupTask(payload, 'backup', 'Backup queued')
 
@@ -60,6 +61,7 @@ export function createAdminManualEndpoint(options: BackupPluginOptions): Endpoin
           blobAccess,
           blobToken,
           cron: false,
+          compression,
           includeMedia,
           label: label || undefined,
           skipCollections: clientSkip,

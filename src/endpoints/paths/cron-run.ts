@@ -35,6 +35,7 @@ export function createCronRunEndpoint(options: BackupPluginOptions): Endpoint {
           blobAccess,
           blobToken,
           cron: true,
+          compression: settings.compression ?? 'gzip',
           includeMedia: settings.includeMediaForCron,
           skipCollections: settings.skipTables,
         }).catch((error) => {

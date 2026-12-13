@@ -97,6 +97,7 @@ interface BackupSettingsApiResponse {
   backupBlobAccessEffective?: 'private' | 'public'
   backupBlobTokenMasked?: string
   backupsToKeep?: number
+  compression?: 'gzip' | 'zstd'
   cron?: {
     configFileRelative: string
     humanDescription: null | string
@@ -144,6 +145,7 @@ export const BackupSettingsModal: FC = () => {
   const [backupAllCollections, setBackupAllCollections] = useState(false)
   const [includeMediaBlobs, setIncludeMediaBlobs] = useState(true)
   const [backupsToKeep, setBackupsToKeep] = useState(10)
+  const [compression, setCompression] = useState<'gzip' | 'zstd'>('gzip')
   const [backupBlobReadWriteToken, setBackupBlobReadWriteToken] = useState('')
   /**
    * When saving a new raw token, copy backup blobs from the old store. Default on so rotating a
@@ -198,6 +200,7 @@ export const BackupSettingsModal: FC = () => {
     setBackupAllCollections(false)
     setIncludeMediaBlobs(false)
     setBackupsToKeep(10)
+    setCompression('gzip')
     setBackupBlobReadWriteToken('')
     setTransferBackupBlobs(true)
     setDeleteBackupBlobsFromSource(false)
@@ -261,6 +264,7 @@ export const BackupSettingsModal: FC = () => {
       setBackupsToKeep(
         typeof settingsJson.backupsToKeep === 'number' ? settingsJson.backupsToKeep : 10,
       )
+      setCompression(settingsJson.compression === 'zstd' ? 'zstd' : 'gzip')
       setBackupBlobReadWriteToken(settingsJson.backupBlobTokenMasked || '')
       setHasExistingBackupBlobToken(settingsJson.hasBackupBlobReadWriteToken === true)
       setStoredBackupBlobAccess(settingsJson.backupBlobAccess ?? null)
@@ -485,6 +489,7 @@ export const BackupSettingsModal: FC = () => {
         body: JSON.stringify({
           backupBlobReadWriteToken,
           backupsToKeep,
+          compression,
           deleteBackupBlobsFromSource: transferBackupBlobs && deleteBackupBlobsFromSource,
           includeMediaForCron,
           skipTables: skipCollections,
@@ -533,6 +538,7 @@ export const BackupSettingsModal: FC = () => {
   }, [
     preview,
     backupsToKeep,
+    compression,
     backupBlobReadWriteToken,
     skipCollections,
     includeMediaForCron,
@@ -775,6 +781,20 @@ export const BackupSettingsModal: FC = () => {
               type="number"
               value={backupsToKeep}
             />
+          </div>
+          <div className="restore-preview__settings-fields">
+            <label className="restore-preview__settings-label" htmlFor="cron-compression">
+              Backup compression format
+            </label>
+            <select
+              className="restore-preview__settings-input"
+              id="cron-compression"
+              onChange={(e) => setCompression(e.target.value === 'zstd' ? 'zstd' : 'gzip')}
+              value={compression}
+            >
+              <option value="gzip">Gzip (compatible, default)</option>
+              <option value="zstd">Zstandard (smaller and faster)</option>
+            </select>
           </div>
 
           {storage?.kind === 's3' ? null : (

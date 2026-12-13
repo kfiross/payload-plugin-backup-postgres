@@ -1,4 +1,5 @@
 import type { Endpoint, PayloadRequest } from 'payload'
+import { zstdDecompressSync } from 'node:zlib'
 
 import type { BackupPluginOptions } from '../../types'
 
@@ -85,8 +86,21 @@ export function createAdminBackupDownloadEndpoint(options: BackupPluginOptions):
       }
 
       const isCompressedJson = pathname.endsWith('.json.gz')
-      const downloadStream =
-        isCompressedJson ? decompressGzipStream(opened.stream) : opened.stream
+      const isZstdJson = pathname.endsWith('.json.zst')
+      if (isZstdJson) {
+        const compressed = Buffer.from(await new Response(opened.stream).arrayBuffer())
+        const decompressed = zstdDecompressSync(compressed)
+        const filename = pathname.split('/').pop() || 'backup'
+        const downloadFilename = filename.slice(0, -'.zst'.length)
+        const safeName = downloadFilename.replace(/["\r\n]/g, '_')
+        return new Response(decompressed, {
+          headers: {
+            'Content-Disposition': `attachment; filename="${safeName}"`,
+            'Content-Type': 'application/json',
+          },
+        })
+      }
+      const downloadStream = isCompressedJson ? decompressGzipStream(opened.stream) : opened.stream
       const filename = pathname.split('/').pop() || 'backup'
       const downloadFilename = isCompressedJson ? filename.slice(0, -'.gz'.length) : filename
       const safeName = downloadFilename.replace(/["\r\n]/g, '_')

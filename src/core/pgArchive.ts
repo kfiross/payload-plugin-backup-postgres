@@ -1,9 +1,10 @@
 import { promisify } from 'node:util'
-import { gunzip } from 'node:zlib'
+import { gunzip, zstdDecompress } from 'node:zlib'
 
-import { resolveTarGzip } from './archive'
+import { resolveTarGzip, resolveTarZstd } from './archive'
 
 const gunzipAsync = promisify(gunzip)
+const zstdDecompressAsync = promisify(zstdDecompress)
 
 /** Name of the database dump inside `.tar.gz` archives. */
 export const DATABASE_FILE_NAME = 'database.json'
@@ -32,7 +33,8 @@ export type PgBackupDocument = {
   version: number
 }
 
-export type PgArchiveFileKind = 'json' | 'tar-gzip'
+export type BackupCompression = 'gzip' | 'zstd'
+export type PgArchiveFileKind = 'json' | 'tar-gzip' | 'tar-zstd'
 
 export type LoadedPgArchive = {
   doc: PgBackupDocument
@@ -81,6 +83,25 @@ export async function loadPgArchive(bytes: Buffer, archiveRef: string): Promise<
       media: [],
     }
   }
+  if (archiveRef.endsWith('.json.zst')) {
+    const jsonBytes = await zstdDecompressAsync(bytes)
+    return {
+      doc: parseBackupDocument(jsonBytes.toString('utf8')),
+      fileKind: 'json',
+      media: [],
+    }
+  }
+  if (archiveRef.endsWith('.tar.zst')) {
+    const files = await resolveTarZstd(bytes)
+    const dbFile = files.find((f) => f.name === DATABASE_FILE_NAME)
+    if (!dbFile) {
+      throw new Error(`Archive does not contain ${DATABASE_FILE_NAME}`)
+    }
+    const media = files
+      .filter((f) => f.name.startsWith(MEDIA_PREFIX) && f.name.length > MEDIA_PREFIX.length)
+      .map((f) => ({ name: f.name.slice(MEDIA_PREFIX.length), content: f.content }))
+    return { doc: parseBackupDocument(dbFile.content.toString('utf8')), fileKind: 'tar-zstd', media }
+  }
   if (archiveRef.endsWith('.gz')) {
     const files = await resolveTarGzip(bytes)
     const dbFile = files.find((f) => f.name === DATABASE_FILE_NAME)
@@ -97,6 +118,6 @@ export async function loadPgArchive(bytes: Buffer, archiveRef: string): Promise<
     }
   }
   throw new Error(
-    `File type of backup ${archiveRef} not supported (expected .json, .json.gz, or .tar.gz)`,
+    `File type of backup ${archiveRef} not supported (expected .json, .json.gz, .json.zst, .tar.gz, or .tar.zst)`,
   )
 }

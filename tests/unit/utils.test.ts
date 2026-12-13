@@ -53,6 +53,29 @@ describe('createBlobName', () => {
     )
   })
 
+  it('creates Zstandard blob names for JSON and media archives', () => {
+    expect(
+      createBlobName(
+        'manual',
+        'localhost/mydb',
+        'example.com',
+        14,
+        1_234_567_890_123,
+        'json.zst',
+      ),
+    ).toContain('.json.zst')
+    expect(
+      createBlobName(
+        'cron',
+        'localhost/mydb',
+        'example.com',
+        22,
+        1_700_000_000_000,
+        'tar.zst',
+      ),
+    ).toContain('.tar.zst')
+  })
+
   it('encodes special characters in dbName and hostname', () => {
     const name = createBlobName('manual', 'host.com/my db', 'my.host.com', 3, 1, 'json')
     expect(name).toContain(encodeURIComponent('host.com/my db'))

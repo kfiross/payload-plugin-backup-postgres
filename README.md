@@ -5,7 +5,7 @@ on-demand backups to **Vercel Blob** or **S3-compatible storage** (AWS S3,
 Cloudflare R2, MinIO), an admin dashboard with per-collection preview, selective
 restore, and optional media bundling.
 
-This is a Postgres port of
+This is a Postgres "port" of
 [`@trieb.work/payload-plugin-backup-mongodb`](https://github.com/trieb-work/payload-plugin-backup-mongodb)
 (MIT). The admin UI, endpoints, storage layer and task/progress model are kept;
 the database engine was rewritten for Payload's Drizzle/Postgres adapter.

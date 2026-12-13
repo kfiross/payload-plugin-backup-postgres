@@ -118,7 +118,7 @@
     "@payloadcms/db-postgres": "^3.0.0",
     "@payloadcms/ui": "^3.0.0",
     "next": "^15.0.0 || ^16.0.0",
-    "payload": "^3.0.0",
+    "payload": "^3.94.2 || ^4.0.0-beta.14",
     "react": "^19.0.0"
   },
   "peerDependenciesMeta": {

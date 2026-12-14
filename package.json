@@ -137,7 +137,7 @@
   },
   "engines": {
     "node": ">=24.22.1 <25 || >=26.12.1",
-    "pnpm": "^11.0.0"
+    "pnpm": ">=11"
   },
   "publishConfig": {
     "access": "public",

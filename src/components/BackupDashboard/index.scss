@@ -873,6 +873,20 @@
     line-height: 1.35;
     color: var(--theme-elevation-500);
   }
+
+  &--row {
+    flex-direction: row;
+    align-items: center;
+
+    .manual-backup-label__label {
+      flex: 0 0 auto;
+    }
+
+    .manual-backup-label__input {
+      flex: 0 1 18rem;
+      min-width: 0;
+    }
+  }
 }
 
 .backup-task-action {
@@ -1096,8 +1110,8 @@
 
   &__settings-fields {
     display: flex;
-    flex-direction: column;
-    align-items: flex-start;
+    flex-direction: row;
+    align-items: center;
     gap: base(0.35);
     margin: 0 0 base(0.85);
   }
@@ -1106,6 +1120,7 @@
     font-size: 13px;
     font-weight: 600;
     color: var(--theme-elevation-900);
+    flex: 0 0 auto;
   }
 
   &__settings-input {
@@ -1120,6 +1135,10 @@
     &--wide {
       width: 100%;
       min-width: 0;
+    }
+    &--compression {
+      width: 18rem;
+      max-width: 100%;
       font-family:
         ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New',
         monospace;

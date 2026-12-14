@@ -186,7 +186,7 @@ export const ManualBackupDialog: React.FC = () => {
           </p>
         </div>
 
-        <div className="manual-backup-label">
+        <div className="manual-backup-label manual-backup-label--row">
           <label className="manual-backup-label__label" htmlFor={compressionInputId}>
             Compression
           </label>

@@ -782,12 +782,13 @@ export const BackupSettingsModal: FC = () => {
               value={backupsToKeep}
             />
           </div>
+          <p className="restore-preview__sticky-heading">Compression</p>
           <div className="restore-preview__settings-fields">
             <label className="restore-preview__settings-label" htmlFor="cron-compression">
-              Backup compression format
+              Format
             </label>
             <select
-              className="restore-preview__settings-input"
+              className="restore-preview__settings-input restore-preview__settings-input--compression"
               id="cron-compression"
               onChange={(e) => setCompression(e.target.value === 'zstd' ? 'zstd' : 'gzip')}
               value={compression}
